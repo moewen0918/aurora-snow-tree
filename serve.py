@@ -16,6 +16,8 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         '.js': 'text/javascript',
         '.mjs': 'text/javascript',
+        '.wasm': 'application/wasm',
+        '.task': 'application/octet-stream',
         '.md': 'text/plain; charset=utf-8',
     }
 

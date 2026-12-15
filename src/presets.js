@@ -4,6 +4,45 @@ import { mulberry32 } from './util.js';
    falls back to TREE_DEFAULTS (the original ice-blue tree). */
 export const PRESETS = [
   {
+    id: 'aurora-silver', name: '极光星银', swatch: ['#7ec8ff', '#ffffff'],
+    params: {
+      turns: 6.4,
+      ribbons: [
+        { phase: 0, count: 9000, gain: 1.0, glow: 0x7cb8ff, core: 0xf4faff },
+        { phase: Math.PI, count: 3600, gain: 0.5, glow: 0x56d8c4, core: 0xe6fff8 },
+      ],
+      dustColor: 0xdff0ff, sparkleColor: 0xffffff, floaterColor: 0xc2e6ff,
+      vortexColor: 0x62d6c8, wireColor: 0xf2faff,
+      hazeColor: 0x4c88d8, haloColor: 0xc8e8ff, starColor: 0xffffff, accent: 0x8ee2ff,
+    },
+  },
+  {
+    id: 'sunshine', name: '暖阳流金', swatch: ['#ffb44c', '#fff4d2'],
+    params: {
+      turns: 5.8,
+      ribbons: [
+        { phase: 0, count: 9400, gain: 1.0, glow: 0xf5a63a, core: 0xfff5d6 },
+        { phase: Math.PI, count: 4000, gain: 0.52, glow: 0xffc66d, core: 0xfff9ea },
+      ],
+      dustColor: 0xffecc4, sparkleColor: 0xfffaf0, floaterColor: 0xffd996,
+      vortexColor: 0xffc870, wireColor: 0xfff3d4,
+      hazeColor: 0xd98a2e, haloColor: 0xffd894, starColor: 0xfff7e2, accent: 0xffca68,
+    },
+  },
+  {
+    id: 'pink-vortex', name: '星粉漩涡', swatch: ['#ff7eb8', '#ffe4f2'],
+    params: {
+      turns: 6.0,
+      ribbons: [
+        { phase: 0, count: 9200, gain: 1.0, glow: 0xf06ca8, core: 0xffe6f2 },
+        { phase: Math.PI, count: 3800, gain: 0.55, glow: 0xc880ff, core: 0xf4e4ff },
+      ],
+      dustColor: 0xffd8ec, sparkleColor: 0xfff5fa, floaterColor: 0xffbce0,
+      vortexColor: 0xf484bc, wireColor: 0xffe8f4,
+      hazeColor: 0xb84c8a, haloColor: 0xffb8dc, starColor: 0xfff2f8, accent: 0xff94c6,
+    },
+  },
+  {
     id: 'ice', name: '冰蓝螺旋', swatch: ['#5b9bff', '#dcecff'],
     params: {},
   },

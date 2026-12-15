@@ -61,6 +61,8 @@ export class Gifts {
     }));
     this.shadowTex = radialTexture(64, [[0, 'rgba(8,12,30,0.75)'], [0.5, 'rgba(8,12,30,0.35)'], [1, 'rgba(8,12,30,0)']]);
     this.shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    this.glowTex = radialTexture(64, [[0, 'rgba(255,248,215,0.95)'], [0.35, 'rgba(255,214,120,0.5)'], [1, 'rgba(255,200,90,0)']]);
+    this.nextMemoryIdx = 0;
   }
 
   _pickSpot(side) {
@@ -89,7 +91,23 @@ export class Gifts {
     const m = this.mats[pi];
     const s = 0.34 + Math.random() * 0.18;
     const group = new THREE.Group();
-    group.add(new THREE.Mesh(shape.boxGeo, m.box), new THREE.Mesh(shape.ribbonGeo, m.ribbon));
+    const boxMesh = new THREE.Mesh(shape.boxGeo, m.box);
+    const ribbonMesh = new THREE.Mesh(shape.ribbonGeo, m.ribbon);
+    group.add(boxMesh, ribbonMesh);
+
+    // 未拆开的礼物盒顶部有一点点温暖星光，提示可以点击拆开
+    const haloMat = new THREE.SpriteMaterial({
+      map: this.glowTex,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0.9,
+    });
+    const halo = new THREE.Sprite(haloMat);
+    halo.position.set(0, shape.halfH + 0.52, 0);
+    halo.scale.setScalar(0.55);
+    group.add(halo);
+
     group.position.copy(from);
     group.scale.setScalar(0.001);
     group.rotation.set(Math.random() * 0.6, Math.random() * Math.PI * 2, Math.random() * 0.6);
@@ -112,11 +130,15 @@ export class Gifts {
     shadow.renderOrder = 1;
     this.scene.add(shadow);
 
+    const memoryIdx = this.nextMemoryIdx++;
     const g = {
-      group, shadow, s, halfH, land, vel, foot, age: 0, state: 'fly', bounces: 0, dying: -1,
+      group, shadow, halo, s, halfH, land, vel, foot, age: 0, state: 'fly', bounces: 0, dying: -1,
       spin: new THREE.Vector3((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 6),
       ribbonColor: PALETTES[pi].ribbon, boxColor: PALETTES[pi].box,
+      memoryIdx, opened: false, popT: 0,
     };
+    boxMesh.userData.gift = g;
+    ribbonMesh.userData.gift = g;
     this.list.push(g);
     this.fx.emit(from, { count: 26, speed: 1.6, up: 0.4, color: 0xffffff, color2: g.boxColor, size: 0.07, sizeVar: 0.07, life: 0.7, gravity: 1.2 });
 
@@ -136,11 +158,24 @@ export class Gifts {
         if (g.dying > 0.45) {
           this.scene.remove(grp, g.shadow);
           g.shadow.material.dispose();
+          g.halo.material.dispose();
           this.list.splice(n, 1);
           continue;
         }
       }
+      if (g.popT > 0) {
+        g.popT = Math.max(0, g.popT - dt * 2.2);
+        scale *= 1 + Math.sin(g.popT * Math.PI) * 0.28;
+      }
       grp.scale.setScalar(Math.max(0.001, scale));
+      if (g.halo) {
+        if (g.opened) {
+          g.halo.material.opacity += (0 - g.halo.material.opacity) * Math.min(1, dt * 6);
+        } else {
+          g.halo.material.opacity = 0.55 + 0.35 * Math.sin(g.age * 3.6 + g.memoryIdx);
+          g.halo.position.y = g.halfH / g.s + 0.52 + Math.sin(g.age * 2.6 + g.memoryIdx) * 0.08;
+        }
+      }
 
       if (g.state === 'fly') {
         g.vel.y -= GRAVITY * dt;
@@ -178,7 +213,32 @@ export class Gifts {
     }
   }
 
+  pick(raycaster) {
+    const meshes = [];
+    for (const g of this.list) {
+      if (g.dying >= 0) continue;
+      for (const ch of g.group.children) {
+        if (ch.isMesh) meshes.push(ch);
+      }
+    }
+    const hits = raycaster.intersectObjects(meshes, false);
+    if (hits.length && hits[0].object.userData.gift) return hits[0].object.userData.gift;
+    return null;
+  }
+
+  openGift(g) {
+    if (!g) return;
+    g.opened = true;
+    g.popT = 1;
+    const burstPos = g.group.position.clone().add(new THREE.Vector3(0, g.halfH * 0.9, 0));
+    this.fx.emit(burstPos, {
+      count: 42, speed: 2.0, up: 1.1, color: 0xfff5d6, color2: 0xffb3c6,
+      size: 0.075, sizeVar: 0.06, life: 1.0, lifeVar: 0.5, gravity: 1.4, drag: 1.1,
+    });
+  }
+
   clear() {
     for (const g of this.list) if (g.dying < 0) g.dying = 0;
+    this.nextMemoryIdx = 0;
   }
 }

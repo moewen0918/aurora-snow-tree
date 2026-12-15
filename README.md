@@ -1,50 +1,49 @@
-# 雪夜圣诞树 / Snow Tree
+# 极光雪夜粒子圣诞树 / Aurora Snow Tree
 
-在雪地里画几个圈，看光粒子沿螺旋长成一棵圣诞树。这是一个用 Three.js 做的浏览器互动作品，可以亲手种树、让雪落下来，也可以让七款预设树形轮流登场。
+基于 Three.js 与本地化 MediaPipe 手势识别打造的 3D 雪夜互动圣诞树网页作品（改编自 [skylarzzzz/snow-tree](https://github.com/skylarzzzz/snow-tree)）。**所有依赖（Three.js、字体、MediaPipe WASM 与手势模型）均已完整本地化，无需外网或 VPN 即可纯离线运行。**
 
-**[在线试玩 ↗](https://skylarzzzz.github.io/snow-tree/)**
+## 特性亮点
 
-[![雪夜中亮起的光粒子圣诞树](docs/preview/overview.webp)](https://skylarzzzz.github.io/snow-tree/)
-
-| 画圈种树 | 雪花和礼物 |
-| --- | --- |
-| ![画圈时光粒子从下往上长成圣诞树](docs/preview/tree-interaction.gif) | ![雪花飘落，礼物盒落到树下](docs/preview/tree-snow.gif) |
-
-## 玩法
-
-- 选择「自己动手画」，按住鼠标在画面上画圈，触屏上也可以直接画。点画圈卡片可以让树自动长出来。
-- 按住 `S` 或点雪花卡片下雪。轻点画面、按空格键或点礼物卡片，都能让礼物盒落到树下。
-- 用底部色板切换冰蓝螺旋、香槟金、极光等七款树形。点骰子生成随机树形，分享带 `#seed=...` 的网址即可重现这棵树。
-- 点「自动播放」依次展示长树、落雪和礼物，再切换下一棵。顶部按钮可以停止播放、重新种树或进入全屏。
+- **纯黑深空 15,000 粒子开屏**：打开网页先进入无剧透的纯黑星尘宇宙，通过鼠标或摄像头手势转圈凝聚星核，张开五指即可超新星炸裂并揭示整个雪夜极光世界。
+- **3D 流动极光 + 粒子圣诞树**：多层 GLSL 实时波动北极光幕布、分层松枝粒子轮廓、高亮螺旋流光丝带与树底同心星光漩涡，支持多款配色预设与随机种子。
+- **粒子炸开成星河**：一键或通过 **🖐 张开五指** 将整棵圣诞树的数万颗粒子炸散成满屏旋转星河，**✊ 握拳** 重新聚拢成圣诞树。
+- **4 层锥形 360° 照片环绕**：独立点击 **「🪐 照片环绕」** 展开紧贴树身逐层缩小的 3D 拍立得光环；默认内置 20 张程序生成的冬日艺术示例卡片，支持轻松替换为自己的照片。
+- **摄像头隔空手势 + 触屏多指交互**：
+  - `🖐 张开五指`：开屏绽放圣诞世界 / 树体炸散成星河
+  - `✊ 握拳`：聚拢成圣诞树 / 关闭照片灯箱
+  - `👌 捏合`：拿起并打开正前方的拍立得照片
+  - `✌️ 比耶 / 左右挥手`：切换下一张 / 上一张照片，或放飞流星烟花
+  - `☝️ 食指画圈`：隔空画圈凝聚星尘 / 种出圣诞树
+  - `双指捏合 / 滚轮`：拉近拉远镜头；`双指左右滑动`：360° 旋转视角
+- **互动彩蛋与氛围**：可拆开的 6 个树下回忆礼物盒（集齐 6/6 触发金色流星雨与圣诞信弹窗）、纯 Web Audio 合成八音盒音乐与风铃音效、雪夜许愿流星、一键保存高清圣诞明信片。
 
 ## 本地运行
 
-仓库已附带网页所需的 Three.js 和字体。安装 Python 3 后，在项目目录运行以下命令。
+项目已内置全部运行依赖，安装 Python 3 后在仓库目录运行：
 
 ```sh
-python serve.py
+python3 serve.py
 ```
 
-用支持 WebGL 2 的浏览器[打开本地预览](http://127.0.0.1:5179/)。Windows 也可运行 `py -3 serve.py`，macOS 和 Linux 也可运行 `python3 serve.py`。如果 5179 端口被占用，运行 `python serve.py 5180` 后访问对应端口。
+随后用浏览器打开 `http://127.0.0.1:5179/` 即可体验（Windows 可运行 `py -3 serve.py`）。
 
-如需重装依赖，可在装有 Node.js 的环境运行 `npm ci`。
+## 自定义为送给朋友的专属版本
+
+所有个性化配置都集中在 [`src/memories.js`](src/memories.js)：
+
+1. 修改 `FRIEND_NAME`、`SENDER_NAME`、`SUBTITLE`、`MEMORY_GIFTS` 与 `LETTER` 中的称呼、礼物文案和圣诞信。
+2. 将你的照片放入 `assets/photos/`，并在 `src/memories.js` 的 `PHOTOS` 数组中为对应项添加 `src: 'assets/photos/你的图片.jpg'`（不填 `src` 时自动使用内置冬日示例卡片）。
 
 ## 源码导览
 
-树形、雪花和光效由代码实时生成，交互由浏览器中的画圈检测驱动。
-
-| 想改什么 | 从哪里开始 |
+| 模块 | 说明 |
 | --- | --- |
-| 页面文案、祝福语 | `index.html` |
-| 树形预设、配色 | `src/presets.js` |
-| 光粒子的分布和生长 | `src/tree.js` |
-| 交互和自动播放 | `src/main.js` |
-| 画圈检测 | `src/circle-detector.js` |
-| 雪花、礼物和场景 | `src/snow.js`、`src/gifts.js`、`src/world.js` |
-| 字体、布局和界面样式 | `src/style.css` |
-
-## 用 Agent 修改
-
-把项目目录作为编程 Agent 的工作区，让它先读本页并运行项目。例如，可以请它把默认树改成蓝紫配色，把祝福语改成「愿你今年也闪闪发光」，再验证画圈、自动播放、下雪、投放礼物和切换树形。
-
-依赖的授权文件见 [Three.js](node_modules/three/LICENSE) 和 [Cormorant Garamond](node_modules/@fontsource/cormorant-garamond/LICENSE)。
+| `src/intro-particles.js` | 纯黑 15,000 粒子转圈凝聚与超新星爆发开屏 |
+| `src/aurora.js` | 3D 流动极光幕布 GLSL 着色器 |
+| `src/tree.js` | 分层粒子圣诞树、螺旋光带、地面星环与粒子炸散星河 |
+| `src/photos.js` | 4 层锥形 360° 拍立得环绕光环与内置示例卡片生成 |
+| `src/gestures.js` | 本地化 MediaPipe 摄像头隔空手势识别 |
+| `src/gifts.js` | 树下可拆开的 3D 礼物盒彩蛋 |
+| `src/audio.js` | 纯 Web Audio 八音盒旋律与交互音效 |
+| `src/memories.js` | 祝福语、照片列表、礼物彩蛋与圣诞信配置 |
+| `src/main.js` | 主场景编排、交互、许愿流星与明信片导出 |
